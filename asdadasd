@@ -1,0 +1,318 @@
+ESCOLA
+CREATE TABLE Alunos(
+	IdAluno INT PRIMARY KEY IDENTITY(1,1) NOT NULL,
+	Nome varchar(255),
+	DataNascimento date
+)
+
+
+CREATE TABLE Notas(
+	IdNota INT PRIMARY KEY IDENTITY(1,1) NOT NULL,
+	IdAluno INT,
+	Disciplina varchar(100),
+	Nota float
+)
+
+INSERT INTO Alunos (Nome,DataNascimento) VALUES 
+('( ◍•㉦•◍ )', '2007-1-23'),
+('Pimba', '2001-9-11'),
+('Sumba','2010-11-9')
+
+INSERT INTO Notas (IdAluno,Disciplina,Nota) VALUES
+(1,'Matemática',4),
+(1,'Portugas',5.3),
+(1,'Artes',10),
+(1,'Ciencia',2),
+(1,'Historia',8),
+
+(2,'Matemática',10),
+(2,'Portugas',9),
+(2,'Artes',1),
+(2,'Ciencia',10),
+(2,'Historia',10),
+
+(3,'Matemática',1),
+(3,'Portugas',9.8),
+(3,'Artes',11.2),
+(3,'Ciencia',6.5),
+(3,'Historia',9.4)
+
+SELECT * FROM Alunos A
+INNER JOIN Notas N
+	ON N.IdAluno = A.IdAluno
+ORDER BY A.Nome
+
+SELECT Disciplina, AVG(Nota) Media FROM Notas
+GROUP BY Disciplina
+
+SELECT A.Nome, AVG(N.Nota) Media FROM Alunos A
+INNER JOIN Notas N
+	ON N.IdAluno = A.IdAluno
+GROUP BY A.Nome HAVING AVG(N.Nota) > 7
+
+
+
+
+
+
+
+HOSPITAL
+CREATE TABLE Pacientes(
+IdPaciente INT PRIMARY KEY IDENTITY(1,1), 
+Nome varchar(100), 
+DataNascimento DATE
+)
+
+CREATE TABLE Consultas(
+IdConsulta INT PRIMARY KEY IDENTITY(1,1), 
+IdPaciente INT, 
+DataConsulta DATE, 
+Medico varchar(100),
+
+CONSTRAINT FKPACIENTE_CONSULTA
+	FOREIGN KEY (IdPaciente)
+	REFERENCES Pacientes(IdPaciente)
+)
+
+INSERT INTO Pacientes (Nome, DataNascimento) VALUES
+('João Silva', '1990-05-10'),
+('Maria Souza', '1985-08-22'),
+('Carlos Lima', '2000-01-15'),
+('Ana Pereira', '1995-03-30'),
+('Lucas Oliveira', '1988-11-12');
+
+INSERT INTO Consultas (IdPaciente, DataConsulta, Medico) VALUES
+(1, '2026-04-10', 'Dr. João'),
+(2, '2026-04-11', 'Dra. Maria'),
+(3, '2026-04-12', 'Dr. Carlos'),
+(4, '2026-04-13', 'Dra. Ana'),
+(5, '2026-04-14', 'Dr. Pedro');
+
+SELECT P.Nome,C.DataConsulta, C.Medico FROM Pacientes P
+INNER JOIN Consultas C
+	ON P.IdPaciente = C.IdPaciente
+WHERE C.Medico = 'Dr. João'
+
+SELECT COUNT(*) as Quantas_Consultas,YEAR(C.DataConsulta)as Ano FROM Pacientes P
+INNER JOIN Consultas C
+	ON P.IdPaciente = C.IdPaciente
+WHERE YEAR(C.DataConsulta) = 2026
+GROUP BY YEAR(C.DataConsulta)
+
+
+SELECT Nome,DataNascimento FROM Pacientes
+WHERE DataNascimento = (SELECT MIN(DataNascimento) FROM Pacientes)
+
+
+
+
+
+
+
+
+
+
+
+CINEMA
+CREATE TABLE Filmes(
+IdFilme INT PRIMARY KEY IDENTITY(1,1) NOT NULL,
+Titulo varchar(100) NOT NULL,
+Genero varchar(100),
+Ano DATE)
+
+CREATE TABLE Sessões(
+IdSessao INT PRIMARY KEY IDENTITY(1,1) NOT NULL,
+IdFilme INT NULL,
+DataFilme DATE, 
+Hora TIME)
+
+INSERT INTO Filmes (Titulo, Genero, Ano) VALUES
+('Vingadores: Ultimato', 'Ação', '2019-04-25'),
+('Titanic', 'Romance', '1997-12-19'),
+('Interestelar', 'Ficção Científica', '2014-11-07');
+
+INSERT INTO Sessões (IdFilme, DataFilme, Hora) VALUES
+-- Filme 1 (Vingadores)
+(1, '2026-04-10', '18:00'),
+(1, '2026-04-10', '21:00'),
+
+-- Filme 2 (Titanic)
+(2, '2026-04-11', '17:00'),
+(2, '2026-04-11', '20:00'),
+
+-- Filme 3 (Interestelar)
+(3, '2026-04-12', '19:00'),
+(3, '2026-04-12', '22:00');
+
+SELECT Titulo FROM Filmes
+WHERE Genero = 'Ação'
+
+SELECT * FROM Filmes
+WHERE Ano>'2014-12-31'
+
+SELECT COUNT(S.IdSessao), F.Titulo FROM Filmes F
+INNER JOIN Sessões S
+	ON F.IdFilme=S.IdFilme  
+GROUP BY F.Titulo
+
+SELECT F.Titulo, S.DataFilme, S.Hora 
+FROM Filmes F
+INNER JOIN Sessões S
+	ON F.IdFilme = S.IdFilme
+ORDER BY F.Titulo
+
+
+
+
+
+
+MUSICA
+CREATE TABLE Albuns(
+IdAlbum INT PRIMARY KEY IDENTITY(1,1), 
+Nome varchar(100), 
+Artista varchar(100), 
+AnoLancamento DATE
+)
+
+CREATE TABLE Musicas(
+IdMusica INT PRIMARY KEY IDENTITY(1,1),
+IdAlbum INT,
+Titulo varchar(100),
+DuracaoSegundos float
+
+CONSTRAINT FK_ALBUM_MUSICAS
+	FOREIGN KEY (IdAlbum)
+	REFERENCES Albuns(IdAlbum)
+)
+
+INSERT INTO Albuns (Nome, Artista, AnoLancamento) VALUES
+('Dark Side of the Moon', 'Pink Floyd', '1973-03-01'),
+('Physical Graffiti', 'Led Zeppelin', '1975-02-24'),
+('Paranoid', 'Black Sabbath', '1970-09-18'),
+('AM', 'Arctic Monkeys', '2013-09-09');
+
+-- Dark Side of the Moon
+INSERT INTO Musicas (IdAlbum, Titulo, DuracaoSegundos) VALUES
+(1, 'Speak to Me', 90),
+(1, 'Breathe', 163),
+(1, 'Time', 412);
+
+-- Physical Graffiti
+INSERT INTO Musicas (IdAlbum, Titulo, DuracaoSegundos) VALUES
+(2, 'Kashmir', 515),
+(2, 'Trampled Under Foot', 335),
+(2, 'In My Time of Dying', 662);
+
+-- Paranoid
+INSERT INTO Musicas (IdAlbum, Titulo, DuracaoSegundos) VALUES
+(3, 'War Pigs', 467),
+(3, 'Paranoid', 171),
+(3, 'Iron Man', 356);
+
+-- AM
+INSERT INTO Musicas (IdAlbum, Titulo, DuracaoSegundos) VALUES
+(4, 'Do I Wanna Know?', 272),
+(4, 'R U Mine?', 223),
+(4, 'Arabella', 232);
+
+SELECT M.Titulo, A.Nome as Album FROM Albuns A
+INNER JOIN Musicas M
+	ON M.IdAlbum = A.IdAlbum
+ORDER BY A.Nome ASC, M.Titulo ASC
+
+SELECT COUNT(M.Titulo) as Musicas, A.Artista FROM Albuns A
+INNER JOIN Musicas M
+	ON M.IdAlbum = A.IdAlbum
+GROUP BY  A.Artista
+
+SELECT TOP 1 A.Nome as Album, SUM(M.DuracaoSegundos) Duração FROM Albuns A
+INNER JOIN Musicas M
+	ON M.IdAlbum = A.IdAlbum
+GROUP BY A.Nome ORDER BY SUM(M.DuracaoSegundos) DESC
+
+
+SELECT Titulo, DuracaoSegundos FROM Musicas
+WHERE DuracaoSegundos>=300
+ORDER BY Titulo
+
+
+
+
+
+
+
+
+TRANSPORTE
+CREATE TABLE Motoristas(
+	IdMotorista INT PRIMARY KEY IDENTITY(1,1) NOT NULL,
+	Nome varchar(255) NOT NULL,
+	CNH varchar(3) NOT NULL
+)
+
+CREATE TABLE Viagens(
+	IdViagen INT PRIMARY KEY IDENTITY(1,1) NOT NULL,
+	IdMotorista INT NOT NULL,
+	Origem varchar(255), 
+	Destnino varchar(255),
+	DataViagem date,
+	DistanciaKM float
+
+	CONSTRAINT FK_MOTORISTAS_VIAGENS
+	FOREIGN KEY (IdMotorista)
+	REFERENCES Motoristas(IdMotorista)
+)
+
+DROP TABLE Viagens
+
+INSERT INTO Motoristas (Nome,CNH) Values
+('Pilo','A'),
+('Emto','C'),
+('Opui','E'),
+('Yuri','K'),
+('Zuch','AB-'),
+('Othy','AB+');
+
+SELECT * FROM Motoristas
+
+INSERT INTO Viagens (IdMotorista, Origem, Destnino, DataViagem, DistanciaKM) VALUES
+(1, 'Caxias do Sul', 'Russia', '2026-1-30', 3000),
+(3, 'Caxias do Sul', 'Japão', '2027-6-15', 7000),
+(5, 'Caxias do Sul', 'Farroupilha', '2025-5-25', 3),
+(4, 'Caxias do Sul', 'Zulu', '2029-6-10', 3000),
+(1, 'Caxias do Sul', 'Não-Me-Toque', '2026-2-5', 32),
+(2, 'Caxias do Sul', 'Logo-Alí', '2026-7-15', 0.001),
+(6, 'Caxias do Sul', 'Lua', '2026-04-1', 99999),
+(3, 'Caxias do Sul', 'Dickflag', '2026-6-12', 300),
+(5, 'Caxias do Sul', 'Spolândia', '2026-4-19', 1),
+(6, 'Caxias do Sul', 'Marte', '2026-11-30', 179198)
+
+SELECT * FROM Motoristas
+INNER JOIN Viagens
+	ON Viagens.IdMotorista = Motoristas.IdMotorista
+ORDER BY Motoristas.IdMotorista
+
+SELECT * FROM Motoristas M
+INNER JOIN Viagens V
+	ON V.IdMotorista = M.IdMotorista
+WHERE V.IdMotorista = 6
+
+SELECT M.Nome, SUM(V.DistanciaKM) SomaDistancia FROM Motoristas M
+INNER JOIN Viagens V
+	ON V.IdMotorista = M.IdMotorista
+GROUP BY M.Nome
+
+SELECT * FROM Viagens
+WHERE DistanciaKM>=500
+
+SELECT M.Nome, COUNT(V.IdViagen) Viagens FROM Motoristas M
+INNER JOIN Viagens V
+	ON V.IdMotorista = M.IdMotorista
+GROUP BY M.Nome HAVING COUNT(V.IdViagen) > 1
+
+
+
+
+
+
+
+ 	
